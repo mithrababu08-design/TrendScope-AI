@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TrendScope AI | Welcome</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+
+    <div class="login-page">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <a href="#" class="brand">
+                <span class="brand-icon">↗</span>
+                <span>
+                    <strong>TrendScope <span>AI</span></strong>
+                    <small>Sense · Analyze · Predict</small>
+                </span>
+            </a>
+
+            <div class="top-controls">
+                <button id="themeToggle" class="theme-toggle" type="button">
+                    <span id="themeIcon">☀</span>
+                    <span id="themeText">Light</span>
+                </button>
+
+                <label class="language-control">
+                    <span>◎</span>
+                    <select id="languageSelect" aria-label="Select language">
+                        <option value="en">English</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="te">తెలుగు</option>
+                        <option value="ml">മലയാളം</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="de">Deutsch</option>
+                        <option value="ja">日本語</option>
+                        <option value="zh">中文</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="login-layout">
+
+            <!-- LEFT: CHARACTER AND BRAND STORY -->
+            <section class="character-section">
+
+
+                <div class="character-art">
+                    <img
+                        src="{{ url_for('static', filename='images/mira-nova.png') }}"
+                        alt="Mira and Nova, the TrendScope AI companions"
+                    >
+                </div>
+
+                <div class="character-caption">
+                    <span class="online-dot"></span>
+                    Meet Mira & Nova — your AI companions
+                </div>
+
+            </section>
+
+            <!-- RIGHT: LOGIN CARD -->
+            <section class="form-section">
+
+                <div class="login-card">
+
+                    <div class="card-decoration">✦</div>
+
+                    <div class="card-brand-icon">↗</div>
+
+                    <h2>TrendScope <span>AI</span></h2>
+
+                    <p class="welcome-title" id="welcomeTitle">
+                        Welcome Back!
+                    </p>
+
+                    <p class="welcome-description" id="welcomeDescription">
+                        Sign in to continue your journey
+                    </p>
+
+                    <!-- FORM TABS -->
+                    <div class="form-tabs">
+                        <button class="tab-button active" id="signInTab" type="button">
+                            ♟ Sign In
+                        </button>
+
+                        <button class="tab-button" id="registerTab" type="button">
+                            ✚ Create Account
+                        </button>
+                    </div>
+
+                    <!-- SIGN IN FORM -->
+                  
+                  <form id="loginForm" class="auth-form" method="POST" action="{{ url_for('login') }}"></form>
+                        <label class="input-wrapper">
+                            <span>✉</span>
+                            <input
+                                type="email"
+                                id="loginEmail"
+                                name="email"
+                                placeholder="Email Address"
+                                autocomplete="email"
+                                required
+                            >
+                        </label>
+
+                        <label class="input-wrapper">
+                            <span>♙</span>
+                            <input
+                                type="password"
+                                id="loginPassword"
+                                name="password"
+                                placeholder="Password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button class="password-toggle" type="button"
+                                data-target="loginPassword" aria-label="Show password">
+                                ◉
+                            </button>
+                        </label>
+
+                        <div class="form-options">
+                            <label class="remember-option">
+                               <input type="checkbox" id="rememberMe" name="remember">
+                                <span>Remember Me</span>
+                            </label>
+
+                            <button type="button" class="text-button" id="forgotButton">
+                                Forgot Password?
+                            </button>
+                        </div>
+
+                        <button type="submit" class="submit-button">
+                            Sign In <span>→</span>
+                        </button>
+
+                    </form>
+
+                    <!-- REGISTRATION FORM -->
+                  <form id="registerForm" class="auth-form hidden" method="POST" action="{{ url_for('register') }}"></form>
+                        <label class="input-wrapper">
+                            <span>♙</span>
+                            <input
+                                type="text"
+                                id="registerName"
+                                name="name"
+                                placeholder="Your Name"
+                                autocomplete="name"
+                                required
+                            >
+                        </label>
+
+                        <label class="input-wrapper">
+                            <span>✉</span>
+                            <input
+                                type="email"
+                                id="registerEmail"
+                                name="email"
+                                placeholder="Email Address"
+                                autocomplete="email"
+                                required
+                            >
+                        </label>
+
+                        <label class="input-wrapper">
+                            <span>♙</span>
+                            <input
+                                type="password"
+                                id="registerPassword"
+                                name="password"
+                                placeholder="Create Password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                            <button class="password-toggle" type="button"
+                                data-target="registerPassword" aria-label="Show password">
+                                ◉
+                            </button>
+                        </label>
+
+                        <button type="submit" class="submit-button">
+                            Create My Account <span>→</span>
+                        </button>
+
+                    </form>
+
+                    <!-- PASSWORD RECOVERY -->
+                    <form id="forgotForm" class="auth-form hidden">
+
+                        <p class="recovery-text">
+                            Enter your registered email address.
+                            We'll help you reset your password.
+                        </p>
+
+                        <label class="input-wrapper">
+                            <span>✉</span>
+                            <input
+                                type="email"
+                                id="forgotEmail"
+                                placeholder="Email Address"
+                                required
+                            >
+                        </label>
+
+                        <button type="submit" class="submit-button">
+                            Continue <span>→</span>
+                        </button>
+
+                        <button type="button" class="text-button back-button" id="backToLogin">
+                            ← Back to Sign In
+                        </button>
+
+                    </form>
+
+                   <div id="formMessage">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+                    <div class="card-footer">
+                        <span></span>
+                        <p>✦ Powered by TrendScope AI</p>
+                        <span></span>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- BOTTOM STRIP -->
+        <footer class="bottom-strip">
+            <span>◎ Global Analysis</span>
+            <span>•</span>
+            <span>50+ Languages</span>
+            <span>•</span>
+            <span>Real-Time Insights</span>
+            <span class="footer-message">Let's explore together ♡</span>
+        </footer>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+
+</body>
+</html>
