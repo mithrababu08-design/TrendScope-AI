@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendScope AI | Advanced Intelligence</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #090d0b;
+            --panel: #111914;
+            --panel2: #151f18;
+            --border: #26372b;
+            --green: #b5ff35;
+            --green2: #83d91b;
+            --text: #eff8ef;
+            --muted: #91a294;
+            --red: #ff646e;
+            --yellow: #ffd166;
+            --purple: #b69aff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .topbar {
+            min-height: 72px;
+            padding: 16px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            background: #0d140f;
+        }
+
+        .brand {
+            color: var(--green);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: white;
+        }
+
+        .nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .nav a:hover {
+            color: var(--green);
+        }
+
+        .nav .logout {
+            color: var(--red);
+        }
+
+        .container {
+            width: min(1450px, 92%);
+            margin: 35px auto 60px;
+        }
+
+        .hero {
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background:
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(181,255,53,.12),
+                    transparent 35%
+                ),
+                linear-gradient(135deg, #142018, #101612);
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: clamp(27px, 4vw, 40px);
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 750px;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .meta strong {
+            color: var(--green);
+        }
+
+        .notice {
+            padding: 16px 18px;
+            border: 1px solid #526d35;
+            border-radius: 12px;
+            background: #182416;
+            color: #d9f5bd;
+            margin-bottom: 22px;
+            line-height: 1.6;
+            font-size: 13px;
+        }
+
+        .notice.error {
+            border-color: #704047;
+            background: #28171b;
+            color: #ffc3c7;
+        }
+
+        .section-heading {
+            margin: 32px 0 16px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+            margin-bottom: 6px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: var(--green);
+            font-size: 29px;
+            font-weight: 800;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .grid-two {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 21px;
+            min-width: 0;
+            margin-bottom: 18px;
+        }
+
+        .panel h3 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .panel-description {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 270px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 530px;
+        }
+
+        th {
+            color: var(--green);
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 13px 10px;
+            font-size: 12px;
+            color: #dce8dd;
+            border-bottom: 1px solid #202c23;
+        }
+
+        tbody tr:hover {
+            background: #17221a;
+        }
+
+        .status {
+            display: inline-block;
+            border-radius: 30px;
+            padding: 5px 9px;
+            font-size: 10px;
+            font-weight: 800;
+            background: #20351f;
+            color: var(--green);
+        }
+
+        .status.negative {
+            background: #3a2025;
+            color: var(--red);
+        }
+
+        .status.warning {
+            background: #3c321b;
+            color: var(--yellow);
+        }
+
+        .breakout-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .breakout-item {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--panel2);
+        }
+
+        .breakout-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .breakout-topic {
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .growth {
+            color: var(--green);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .breakout-meta {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .cause-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .cause-card {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 17px;
+        }
+
+        .cause-card h4 {
+            color: var(--green);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .cause-card p {
+            font-size: 12px;
+            color: #d4dfd5;
+            line-height: 1.7;
+            margin-bottom: 7px;
+        }
+
+        .cause-card strong {
+            color: white;
+        }
+
+        .sample-post {
+            padding: 10px;
+            margin-top: 8px;
+            border-left: 2px solid var(--green);
+            background: #101811;
+            color: #c5d2c7;
+            font-size: 11px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .diagnostics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .diagnostic {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .diagnostic span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .diagnostic strong {
+            font-size: 21px;
+            color: var(--green);
+            overflow-wrap: anywhere;
+        }
+
+        .progress {
+            height: 8px;
+            background: #28352b;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--green);
+            border-radius: 20px;
+        }
+
+        .accuracy-note {
+            background: #292319;
+            border: 1px solid #65502c;
+            color: #f5d99c;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 16px;
+        }
+
+        .empty {
+            padding: 28px 15px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            text-align: center;
+            color: #65756a;
+            font-size: 11px;
+            padding: 25px 10px;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .grid-two {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .hero {
+                padding: 22px;
+            }
+
+            .stats-grid {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-value {
+                font-size: 23px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .chart-wrap {
+                height: 230px;
+            }
+
+            .diagnostics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="{{ url_for('dashboard') }}" class="brand">
+        TRENDSCOPE <span>AI</span>
+    </a>
+
+    <nav class="nav">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('global_intelligence') }}">Global</a>
+        <a href="{{ url_for('impact_intelligence') }}">Impact</a>
+        <a href="{{ url_for('advanced_intelligence') }}">Advanced Trends</a>
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow">ADVANCED ANALYTICS / INTELLIGENCE ENGINE</div>
+
+        <h1>Advanced Trend Intelligence</h1>
+
+        <p>
+            Discover emerging topics, detect breakout trends,
+            investigate the signals behind sudden spikes,
+            understand sentiment movement and inspect
+            the reliability of your analysis.
+        </p>
+
+        <div class="meta">
+            <span>Analyst: <strong>{{ user_name or "User" }}</strong></span>
+            <span>Dataset: <strong>{{ advanced.total_posts }} posts</strong></span>
+            <span>Date range: <strong>{{ advanced.date_range or "Not available" }}</strong></span>
+        </div>
+    </section>
+
+    {% if not advanced.available %}
+        <div class="notice">
+            <strong>Advanced analysis is not available yet.</strong><br>
+            {{ advanced.message }}
+            Upload a CSV with a valid date column and a text column
+            to activate these features.
+        </div>
+    {% else %}
+
+        <div class="notice">
+            <strong>Analysis ready.</strong>
+            Your uploaded dataset has been processed.
+            The results below are calculated from your CSV,
+            not from live social media feeds.
+        </div>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Total Posts</div>
+                <div class="stat-value">{{ advanced.total_posts }}</div>
+                <div class="stat-note">Posts in uploaded dataset</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Dated Posts</div>
+                <div class="stat-value">{{ advanced.dated_posts }}</div>
+                <div class="stat-note">Posts with usable dates</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Breakout Topics</div>
+                <div class="stat-value">{{ advanced.breakouts|length }}</div>
+                <div class="stat-note">Detected breakout signals</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Undated Posts</div>
+                <div class="stat-value">{{ advanced.undated_posts }}</div>
+                <div class="stat-note">Posts excluded from timeline</div>
+            </div>
+
+        </section>
+
+        <!-- TREND VELOCITY -->
+
+        <div class="section-heading">
+            <h2>01 / Trend Velocity & Breakout Detection</h2>
+            <p>Compare recent topic activity with the previous time window.</p>
+        </div>
+
+        <div class="grid-two">
+
+            <section class="panel">
+                <h3>Daily Posting Activity</h3>
+                <p class="panel-description">
+                    Number of posts recorded on each date.
+                </p>
+
+                {% if advanced.daily_posts %}
+                    <div class="chart-wrap">
+                        <canvas id="dailyPostsChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="empty">No dated posting activity available.</div>
+                {% endif %}
+            </section>
+
+            <section class="panel">
+                <h3>Breakout Topics</h3>
+                <p class="panel-description">
+                    Topics showing a strong increase in recent activity.
+                </p>
+
+                {% if advanced.breakouts %}
+                    <div class="breakout-list">
+                        {% for item in advanced.breakouts %}
+                            <div class="breakout-item">
+                                <div class="breakout-top">
+                                    <span class="breakout-topic">{{ item.topic }}</span>
+                                    <span class="growth">
+                                        +{{ item.growth_percentage }}%
+                                    </span>
+                                </div>
+
+                                <div class="breakout-meta">
+                                    Previous: {{ item.previous_posts }} posts
+                                    &nbsp; | &nbsp;
+                                    Recent: {{ item.recent_posts }} posts
+                                </div>
+                                <span class="status">BREAKOUT</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty">
+                        No breakout topics were detected in the available
+                        comparison windows.
+                    </div>
+                {% endif %}
+            </section>
+
+        </div>
+
+        <section class="panel">
+            <h3>Topic Velocity Ranking</h3>
+            <p class="panel-description">
+                Topics ranked by their change in post volume.
+            </p>
+
+            {% if advanced.trend_stats %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Topic</th>
+                                <th>Previous Posts</th>
+                                <th>Recent Posts</th>
+                                <th>Change</th>
+                                <th>Growth</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in advanced.trend_stats %}
+                                <tr>
+                                    <td>{{ item.topic }}</td>
+                                    <td>{{ item.previous_posts }}</td>
+                                    <td>{{ item.recent_posts }}</td>
+                                    <td>{{ item.change }}</td>
+                                    <td>
+                                        {% if item.growth_percentage is not none %}
+                                            {{ item.growth_percentage }}%
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="status
+                                            {% if item.status == 'Declining' %}negative
+                                            {% elif item.status == 'Stable' %}warning
+                                            {% endif %}">
+                                            {{ item.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">
+                    Not enough topic activity to calculate velocity.
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- ROOT CAUSE -->
+
+        <div class="section-heading">
+            <h2>02 / Root-Cause Analysis</h2>
+            <p>Inspect the platform, sentiment and sample posts associated with breakout topics.</p>
+        </div>
+
+        {% if advanced.root_causes %}
+            <div class="cause-grid">
+
+                {% for cause in advanced.root_causes %}
+                    <section class="cause-card">
+
+                        <h4>{{ cause.topic }}</h4>
+
+                        <p>
+                            <strong>Growth:</strong>
+                            +{{ cause.growth_percentage }}%
+                        </p>
+
+                        <p>
+                            <strong>Recent posts:</strong>
+                            {{ cause.post_count }}
+                        </p>
+
+                        <p><strong>Platform distribution:</strong></p>
+
+                        {% if cause.platforms %}
+                            {% for platform in cause.platforms %}
+                                <span class="status">
+                                    {{ platform.name }}: {{ platform.count }}
+                                </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="breakout-meta">Platform data unavailable.</span>
+                        {% endif %}
+
+                        <p style="margin-top:12px;">
+                            <strong>Sentiment distribution:</strong>
+                        </p>
+
+                        {% if cause.sentiment %}
+                            {% for sentiment_name, sentiment_count in cause.sentiment.items() %}
+                                <span class="status">{{ sentiment_name }}: {{ sentiment_count }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="breakout-meta">Sentiment data unavailable.</span>
+                        {% endif %}
+
+                        <p style="margin-top:13px;">
+                            <strong>Sample posts:</strong>
+                        </p>
+
+                        {% if cause.sample_posts %}
+                            {% for post in cause.sample_posts %}
+                                <div class="sample-post">
+                                    {% if post is mapping %}
+                                        {{ post.text or post }}
+                                    {% else %}
+                                        {{ post }}
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="sample-post">No sample posts available.</div>
+                        {% endif %}
+
+                    </section>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="panel">
+                <div class="empty">
+                    Root-cause details will appear when breakout topics
+                    are detected.
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- SENTIMENT SHIFTS -->
+
+        <div class="section-heading">
+            <h2>03 / Sentiment Shifts Over Time</h2>
+            <p>Track how positive, negative and neutral posts change over time.</p>
+        </div>
+
+        <section class="panel">
+            <h3>Daily Sentiment Movement</h3>
+            <p class="panel-description">
+                Daily sentiment classifications calculated using VADER.
+            </p>
+
+            {% if advanced.daily_sentiment %}
+                <div class="chart-wrap">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+            {% else %}
+                <div class="empty">
+                    No dated sentiment records available.
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- MODEL DIAGNOSTICS -->
+
+        <div class="section-heading">
+            <h2>04 / Model Diagnostics</h2>
+            <p>Inspect sentiment analysis coverage and classification counts.</p>
+        </div>
+
+        {% set diagnostic = advanced.diagnostics %}
+
+        {% if diagnostic %}
+            <section class="panel">
+
+                <h3>Analysis Health Report</h3>
+                <p class="panel-description">
+                    Processing and sentiment-analysis diagnostics.
+                </p>
+
+                <div class="diagnostics-grid">
+
+                    <div class="diagnostic">
+                        <span>Analyzer</span>
+                        <strong>{{ diagnostic.analyzer or "VADER" }}</strong>
+                    </div>
+
+                    <div class="diagnostic">
+                        <span>Analysis Coverage</span>
+                        <strong>{{ diagnostic.coverage_percentage }}%</strong>
+
+                        <div class="progress">
+                            <div class="progress-fill"
+                                 style="width: {{ diagnostic.coverage_percentage|default(0)|float }}%">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="diagnostic">
+                        <span>Analyzed Posts</span>
+                        <strong>{{ diagnostic.analyzed_posts }}</strong>
+                    </div>
+
+                    <div class="diagnostic">
+                        <span>Empty Text Posts</span>
+                        <strong>{{ diagnostic.empty_text_posts }}</strong>
+                    </div>
+
+                    <div class="diagnostic">
+                        <span>Positive</span>
+                        <strong>{{ diagnostic.positive }}</strong>
+                    </div>
+
+                    <div class="diagnostic">
+                        <span>Negative</span>
+                        <strong>{{ diagnostic.negative }}</strong>
+                    </div>
+
+                    <div class="diagnostic">
+                        <span>Neutral</span>
+                        <strong>{{ diagnostic.neutral }}</strong>
+                    </div>
+
+                    <div class="diagnostic">
+                        <span>Total Records</span>
+                        <strong>{{ diagnostic.total_posts }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="accuracy-note">
+                    <strong>Model accuracy information</strong><br>
+                    {% if diagnostic.accuracy_available %}
+                        {{ diagnostic.accuracy_note }}
+                    {% else %}
+                        {{ diagnostic.accuracy_note or
+                           "Accuracy cannot be measured without manually labelled ground-truth data. VADER is a lexicon and rule-based sentiment analyzer, not a trained classifier." }}
+                    {% endif %}
+                </div>
+
+            </section>
+        {% else %}
+            <div class="panel">
+                <div class="empty">
+                    Diagnostics are unavailable for this dataset.
+                </div>
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+    <footer class="footer">
+        TRENDSCOPE AI · ADVANCED TREND INTELLIGENCE<br>
+        Dataset-based analytical insights
+    </footer>
+
+</main>
+
+<script>
+    Chart.defaults.color = "#a6b7a9";
+    Chart.defaults.font.family = "Segoe UI, Arial, sans-serif";
+
+    const dailyPosts = {{ advanced.daily_posts | tojson }};
+    const dailySentiment = {{ advanced.daily_sentiment | tojson }};
+
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                labels: {
+                    color: "#dce8dd",
+                    usePointStyle: true
+                }
+            }
+        },
+        scales: {
+            x: {
+                ticks: {
+                    color: "#91a294",
+                    maxRotation: 45,
+                    minRotation: 0
+                },
+                grid: {
+                    color: "rgba(145,162,148,0.10)"
+                }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    color: "#91a294",
+                    precision: 0
+                },
+                grid: {
+                    color: "rgba(145,162,148,0.10)"
+                }
+            }
+        }
+    };
+
+    const postsCanvas = document.getElementById("dailyPostsChart");
+
+    if (postsCanvas && dailyPosts.length) {
+        new Chart(postsCanvas, {
+            type: "bar",
+            data: {
+                labels: dailyPosts.map(item => item.date),
+                datasets: [{
+                    label: "Posts",
+                    data: dailyPosts.map(item => item.count),
+                    backgroundColor: "rgba(181,255,53,0.65)",
+                    borderColor: "#b5ff35",
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: chartOptions
+        });
+    }
+
+    const sentimentCanvas = document.getElementById("sentimentChart");
+
+    if (sentimentCanvas && dailySentiment.length) {
+        new Chart(sentimentCanvas, {
+            type: "line",
+            data: {
+                labels: dailySentiment.map(item => item.date),
+                datasets: [
+                    {
+                        label: "Positive",
+                        data: dailySentiment.map(item => item.positive),
+                        borderColor: "#b5ff35",
+                        backgroundColor: "rgba(181,255,53,0.12)",
+                        tension: 0.35,
+                        fill: false
+                    },
+                    {
+                        label: "Negative",
+                        data: dailySentiment.map(item => item.negative),
+                        borderColor: "#ff646e",
+                        backgroundColor: "rgba(255,100,110,0.10)",
+                        tension: 0.35,
+                        fill: false
+                    },
+                    {
+                        label: "Neutral",
+                        data: dailySentiment.map(item => item.neutral),
+                        borderColor: "#b69aff",
+                        backgroundColor: "rgba(182,154,255,0.10)",
+                        tension: 0.35,
+                        fill: false
+                    }
+                ]
+            },
+            options: chartOptions
+        });
+    }
+</script>
+
+</body>
+</html>

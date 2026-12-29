@@ -1,0 +1,718 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact Lab | TrendScope AI</title>
+
+    <style>
+        :root {
+            --black: #080A08;
+            --charcoal: #171C18;
+            --graphite: #252D25;
+            --lime: #82e922;
+            --white: #E3E8DF;
+            --muted: #899387;
+            --border: #303A30;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+        }
+
+        .page {
+            max-width: 1500px;
+            margin: auto;
+            padding: 35px 5%;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            color: var(--lime);
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--lime);
+        }
+
+        .hero {
+            padding: 55px 0 35px;
+        }
+
+        .eyebrow {
+            color: var(--lime);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 6vw, 66px);
+            line-height: 1;
+            letter-spacing: -3px;
+            font-weight: 900;
+        }
+
+        .hero h1 span {
+            color: var(--lime);
+        }
+
+        .hero p {
+            color: var(--muted);
+            margin-top: 17px;
+            line-height: 1.7;
+            max-width: 620px;
+            font-size: 14px;
+        }
+
+        .overview {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 18px;
+            margin-bottom: 55px;
+        }
+
+        .score-panel {
+            background: var(--charcoal);
+            border: 1px solid var(--border);
+            padding: 32px;
+            min-height: 260px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-panel::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            right: -100px;
+            bottom: -130px;
+            border-radius: 50%;
+            border: 1px solid rgba(164,244,91,0.2);
+            box-shadow: 0 0 70px rgba(164,244,91,0.08);
+        }
+
+        .panel-label {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .score-number {
+            color: var(--lime);
+            font-size: clamp(65px, 9vw, 105px);
+            font-weight: 900;
+            line-height: 1.15;
+            margin-top: 20px;
+            text-shadow: 0 0 25px rgba(164,244,91,0.18);
+        }
+
+        .score-number small {
+            font-size: 24px;
+            color: var(--muted);
+        }
+
+        .score-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .side-stats {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .mini-stat {
+            background: var(--charcoal);
+            border: 1px solid var(--border);
+            padding: 25px;
+        }
+
+        .mini-stat strong {
+            display: block;
+            color: var(--white);
+            font-size: 38px;
+            margin-top: 13px;
+        }
+
+        .mini-stat span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .section-index {
+            color: var(--lime);
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        .distribution {
+            background: var(--charcoal);
+            border: 1px solid var(--border);
+            padding: 30px;
+            margin-bottom: 55px;
+        }
+
+        .distribution-row {
+            display: grid;
+            grid-template-columns: 110px 1fr 45px;
+            align-items: center;
+            gap: 16px;
+            margin: 25px 0;
+        }
+
+        .distribution-name {
+            font-size: 13px;
+            color: var(--white);
+        }
+
+        .bar-track {
+            background: #303830;
+            height: 13px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--lime);
+            box-shadow: 0 0 12px rgba(164,244,91,0.35);
+            transition: width 0.5s ease;
+        }
+
+        .distribution-row:nth-child(3) .bar-fill {
+            background: #82C94A;
+        }
+
+        .distribution-row:nth-child(4) .bar-fill {
+            background: #52664B;
+            box-shadow: none;
+        }
+
+        .distribution-count {
+            text-align: right;
+            color: var(--lime);
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .leaderboard-layout {
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .leaderboard {
+            background: var(--charcoal);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 45px 1fr 100px 85px;
+            padding: 16px 20px;
+            background: #202720;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .post-row {
+            display: grid;
+            grid-template-columns: 45px 1fr 100px 85px;
+            align-items: center;
+            padding: 18px 20px;
+            border-top: 1px solid var(--border);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .post-row:hover,
+        .post-row.selected {
+            background: #253022;
+        }
+
+        .rank {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .post-name {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .post-platform {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .post-engagement {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .impact-value {
+            color: var(--lime);
+            font-weight: bold;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .detail-panel {
+            background: var(--charcoal);
+            border: 1px solid var(--lime);
+            padding: 27px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .detail-tag {
+            color: var(--lime);
+            font-size: 10px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .detail-panel h3 {
+            font-size: 27px;
+            margin: 17px 0 8px;
+        }
+
+        .detail-platform {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 25px;
+        }
+
+        .detail-score {
+            font-size: 48px;
+            color: var(--lime);
+            font-weight: 900;
+            margin-bottom: 25px;
+        }
+
+        .detail-score small {
+            font-size: 15px;
+            color: var(--muted);
+        }
+
+        .detail-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .metric {
+            background: #222922;
+            padding: 13px 8px;
+            text-align: center;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 19px;
+            color: var(--white);
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .method-note {
+            margin-top: 55px;
+            padding: 25px;
+            border-left: 3px solid var(--lime);
+            background: #111611;
+        }
+
+        .method-note h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: var(--lime);
+        }
+
+        .method-note p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .empty-state {
+            padding: 35px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer {
+            padding: 30px 0 10px;
+            color: #687166;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .overview,
+            .leaderboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .side-stats {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+            }
+
+            .detail-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page {
+                padding: 22px 5%;
+            }
+
+            .hero {
+                padding-top: 40px;
+            }
+
+            .score-panel {
+                padding: 23px;
+            }
+
+            .distribution {
+                padding: 20px 14px;
+            }
+
+            .distribution-row {
+                grid-template-columns: 75px 1fr 30px;
+                gap: 8px;
+            }
+
+            .table-header,
+            .post-row {
+                grid-template-columns: 28px 1fr 65px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .table-header span:last-child,
+            .post-engagement {
+                display: none;
+            }
+
+            .impact-value {
+                font-size: 12px;
+            }
+
+            .side-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+
+    <header class="topbar">
+        <div class="brand">TRENDSCOPE / AI</div>
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← BACK TO DASHBOARD
+        </a>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow">INTELLIGENCE MODULE / 06</div>
+        <h1>IMPACT <span>LAB.</span></h1>
+        <p>
+            Discover which social media posts create the strongest
+            engagement impact. Explore post rankings, weighted
+            interactions and impact distribution.
+        </p>
+    </section>
+
+    <section class="overview">
+
+        <div class="score-panel">
+            <div class="panel-label">Average impact score</div>
+
+            <div class="score-number">
+                {{ "%.2f"|format(average_impact_score|float) }}
+                <small>/ 100</small>
+            </div>
+
+            <div class="score-description">
+                Average normalized impact across the uploaded dataset.
+            </div>
+        </div>
+
+        <div class="side-stats">
+
+            <div class="mini-stat">
+                <span class="panel-label">ANALYSED POSTS</span>
+                <strong>{{ total_posts }}</strong>
+                <span>Posts included in this analysis</span>
+            </div>
+
+            <div class="mini-stat">
+                <span class="panel-label">RANKED POSTS</span>
+                <strong>{{ top_impact_posts|length }}</strong>
+                <span>Highest impact posts displayed</span>
+            </div>
+
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <h2>Impact distribution</h2>
+                <p>How posts are divided by their calculated impact score.</p>
+            </div>
+            <div class="section-index">01 / ANALYSIS</div>
+        </div>
+
+        {% set ns = namespace(max_count=1) %}
+        {% for item in impact_stats %}
+            {% if item.count|int > ns.max_count %}
+                {% set ns.max_count = item.count|int %}
+            {% endif %}
+        {% endfor %}
+
+        <div class="distribution">
+
+            {% for item in impact_stats %}
+                <div class="distribution-row">
+                    <div class="distribution-name">
+                        {{ item.name }}
+                    </div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill"
+                             style="width: {{ (item.count|int / ns.max_count * 100) if ns.max_count else 0 }}%;">
+                        </div>
+                    </div>
+
+                    <div class="distribution-count">
+                        {{ item.count }}
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    Upload a dataset with engagement columns to view impact distribution.
+                </div>
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <h2>Impact leaderboard</h2>
+                <p>Select a post to inspect its engagement breakdown.</p>
+            </div>
+            <div class="section-index">02 / RANKINGS</div>
+        </div>
+
+        <div class="leaderboard-layout">
+
+            <div class="leaderboard">
+
+                <div class="table-header">
+                    <span>Rank</span>
+                    <span>Post / Platform</span>
+                    <span>Engagement</span>
+                    <span>Impact</span>
+                </div>
+
+                {% for post in top_impact_posts %}
+                    <div class="post-row {% if loop.first %}selected{% endif %}"
+                         data-id="{{ post.post_id }}"
+                         data-platform="{{ post.platform }}"
+                         data-score="{{ '%.2f'|format(post.impact_score|float) }}"
+                         data-likes="{{ post.likes }}"
+                         data-comments="{{ post.comments }}"
+                         data-shares="{{ post.shares }}"
+                         data-engagement="{{ post.weighted_engagement }}">
+
+                        <div class="rank">
+                            {{ "%02d"|format(loop.index) }}
+                        </div>
+
+                        <div>
+                            <div class="post-name">
+                                Post #{{ post.post_id }}
+                            </div>
+                            <div class="post-platform">
+                                {{ post.platform }}
+                            </div>
+                        </div>
+
+                        <div class="post-engagement">
+                            {{ post.weighted_engagement }}
+                        </div>
+
+                        <div class="impact-value">
+                            {{ "%.1f"|format(post.impact_score|float) }}
+                        </div>
+
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        No impact records available. Upload a suitable CSV dataset first.
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <aside class="detail-panel">
+                <div class="detail-tag">SELECTED POST / INSPECTION</div>
+
+                <h3 id="detailPost">No post selected</h3>
+                <div class="detail-platform" id="detailPlatform">
+                    Select a post from the leaderboard.
+                </div>
+
+                <div class="detail-score">
+                    <span id="detailScore">--</span>
+                    <small>/ 100</small>
+                </div>
+
+                <div class="detail-metrics">
+                    <div class="metric">
+                        <strong id="detailLikes">--</strong>
+                        <span>LIKES</span>
+                    </div>
+
+                    <div class="metric">
+                        <strong id="detailComments">--</strong>
+                        <span>COMMENTS</span>
+                    </div>
+
+                    <div class="metric">
+                        <strong id="detailShares">--</strong>
+                        <span>SHARES</span>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+    </section>
+
+    <section class="method-note">
+        <h3>HOW THE IMPACT SCORE IS CALCULATED</h3>
+        <p>
+            Weighted engagement = Likes × 1 + Comments × 2 + Shares × 3.
+            Each post's impact score is normalized against the highest
+            weighted engagement score in the uploaded dataset, producing
+            a score from 0 to 100. The weights and category thresholds
+            are configurable analytical choices, not universal industry
+            standards or a validated prediction of virality.
+        </p>
+    </section>
+
+    <footer>
+        TRENDSCOPE AI · IMPACT INTELLIGENCE · DATA-DRIVEN ANALYSIS
+    </footer>
+
+</div>
+
+<script>
+    const postRows = document.querySelectorAll(".post-row");
+
+    function selectPost(row) {
+        postRows.forEach(item => item.classList.remove("selected"));
+        row.classList.add("selected");
+
+        document.getElementById("detailPost").textContent =
+            "Post #" + row.dataset.id;
+
+        document.getElementById("detailPlatform").textContent =
+            row.dataset.platform;
+
+        document.getElementById("detailScore").textContent =
+            row.dataset.score;
+
+        document.getElementById("detailLikes").textContent =
+            row.dataset.likes;
+
+        document.getElementById("detailComments").textContent =
+            row.dataset.comments;
+
+        document.getElementById("detailShares").textContent =
+            row.dataset.shares;
+    }
+
+    postRows.forEach(row => {
+        row.addEventListener("click", () => selectPost(row));
+    });
+
+    if (postRows.length > 0) {
+        selectPost(postRows[0]);
+    }
+</script>
+
+</body>
+</html>

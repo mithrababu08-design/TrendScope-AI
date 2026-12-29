@@ -5,8 +5,609 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrendScope AI | Intelligence Dashboard</title>
+
     <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 24px;
+        }
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .app {
+            display: flex !important;
+            align-items: flex-start;
+            width: 100%;
+            min-height: 100vh;
+            overflow: clip;
+        }
+
+        .sidebar {
+            flex: 0 0 255px;
+            width: 255px;
+            min-width: 255px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            align-self: flex-start;
+            overflow-y: auto;
+            z-index: 20;
+        }
+
+        .main-content {
+            flex: 1 1 auto;
+            width: calc(100% - 255px);
+            min-width: 0;
+            max-width: 100%;
+            padding: clamp(18px, 2.5vw, 36px);
+            overflow: hidden;
+        }
+
+        .topbar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .logout-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #9855ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #7b35e8;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            width: 100%;
+            min-width: 0;
+            min-height: 370px;
+            display: grid !important;
+            grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+            align-items: center;
+            gap: clamp(24px, 4vw, 56px);
+            position: relative !important;
+            padding: clamp(26px, 4vw, 54px);
+            margin: 0 0 30px;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .hero-content {
+            width: 100%;
+            min-width: 0;
+            max-width: 620px;
+            position: relative !important;
+            z-index: 2;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(34px, 4vw, 58px);
+            line-height: 1.12;
+            overflow-wrap: break-word;
+            margin: 18px 0;
+        }
+
+        .hero-content p {
+            max-width: 520px;
+            line-height: 1.8;
+        }
+
+        .hero-art {
+            width: 100%;
+            min-width: 0;
+            min-height: 260px;
+            height: 100%;
+            max-height: 330px;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            position: relative !important;
+            margin: 0;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .hero-art .orbit,
+        .hero-art .floating-icon,
+        .hero-art .robot,
+        .hero-art .character-caption {
+            display: none !important;
+        }
+
+        .hero-visual {
+            width: min(100%, 440px);
+            min-height: 250px;
+            padding: 25px;
+            border-radius: 22px;
+            border: 1px solid rgba(190, 155, 255, 0.25);
+            background: linear-gradient(
+                145deg,
+                rgba(130, 78, 220, 0.22),
+                rgba(30, 24, 57, 0.82)
+            );
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .visual-topline,
+        .visual-heading,
+        .visual-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .visual-status,
+        .visual-period {
+            color: #cbb5ff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+        }
+
+        .visual-status span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-right: 6px;
+            border-radius: 50%;
+            background: #52d6a1;
+        }
+
+        .visual-heading small {
+            color: #bda5ed;
+            font-size: 10px;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+        }
+
+        .visual-heading h3 {
+            color: #fff;
+            font-size: 23px;
+            margin: 6px 0 0;
+        }
+
+        .visual-symbol {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: #fff;
+            font-size: 22px;
+            background: rgba(160, 110, 255, 0.22);
+        }
+
+        .visual-chart {
+            height: 92px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            padding: 0 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.18);
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent 29px,
+                rgba(255,255,255,0.07) 30px
+            );
+        }
+
+        .visual-bar {
+            flex: 1;
+            min-width: 8px;
+            border-radius: 7px 7px 2px 2px;
+            background: linear-gradient(180deg, #c6a3ff, #7844d5);
+        }
+
+        .bar-a { height: 35%; }
+        .bar-b { height: 58%; }
+        .bar-c { height: 45%; }
+        .bar-d { height: 78%; }
+        .bar-e { height: 62%; }
+        .bar-f { height: 92%; }
+        .bar-g { height: 72%; }
+
+        .visual-bottom {
+            color: #bdb2d6;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .visual-bottom strong {
+            color: #e4d4ff;
+        }
+
+        .stats-grid {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin: 0 0 34px;
+        }
+
+        .stats-grid > .stat-card {
+            width: 100%;
+            min-width: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .stat-card {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .section {
+            display: block !important;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            position: relative !important;
+            clear: both;
+            margin: 0 0 34px;
+            padding: 0;
+            scroll-margin-top: 24px;
+        }
+
+        .section-heading {
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 0 0 18px;
+        }
+
+        .section-heading h2 {
+            margin: 7px 0 0;
+        }
+
+        .section-tag {
+            flex: 0 0 auto;
+        }
+
+        /* FIXED INTELLIGENCE MODULE GRID */
+        .module-grid {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-items: stretch;
+            gap: 16px;
+            margin: 0;
+        }
+
+        .module-grid > .module-card {
+            display: flex !important;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 100%;
+            min-width: 0;
+            min-height: 230px;
+            height: 100%;
+            margin: 0;
+            padding: 23px;
+            overflow-wrap: anywhere;
+            position: relative;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .module-grid > .module-card:hover {
+            transform: translateY(-5px);
+            border-color: #9855ff;
+        }
+
+        .module-grid > .module-card h3 {
+            margin: 16px 0 8px;
+        }
+
+        .module-grid > .module-card p {
+            line-height: 1.65;
+            margin: 0 0 16px;
+        }
+
+        .module-grid > .module-card > span {
+            margin-top: auto;
+            color: #b990ff;
+            font-weight: 600;
+        }
+
+        .module-icon {
+            width: 50px;
+            height: 50px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            font-size: 25px;
+            background: rgba(152, 85, 255, 0.14);
+        }
+
+        .platform-chart-container,
+        .sentiment-chart-container,
+        .analytics-chart-container {
+            width: 100%;
+            max-width: 100%;
+            height: 300px;
+            min-width: 0;
+            margin: 22px auto 8px;
+            position: relative;
+        }
+
+        .platform-chart-container {
+            max-width: 650px;
+            height: 290px;
+        }
+
+        .sentiment-chart-container {
+            max-width: 360px;
+            height: 280px;
+        }
+
+        .analytics-chart-container {
+            max-width: 750px;
+            height: 310px;
+        }
+
+        .platform-chart-container canvas,
+        .sentiment-chart-container canvas,
+        .analytics-chart-container canvas {
+            max-width: 100% !important;
+        }
+
+        .keyword-cloud {
+            width: 100%;
+            min-height: 280px;
+            height: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            align-content: center;
+            gap: 14px 22px;
+            padding: 24px;
+            overflow: hidden;
+        }
+
+        .keyword-cloud span {
+            max-width: 100%;
+            color: #d7bdff;
+            font-weight: 750;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .keyword-cloud span:hover {
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+        .upload-panel {
+            width: 100%;
+            min-width: 0;
+            display: grid !important;
+            grid-template-columns: minmax(90px, 150px) minmax(0, 1fr);
+            align-items: center;
+            gap: 24px;
+            margin: 0 0 30px;
+            position: relative !important;
+        }
+
+        .upload-content {
+            min-width: 0;
+        }
+
+        .upload-content form {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .upload-content input[type="file"] {
+            max-width: 100%;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .intelligence-detail {
+            scroll-margin-top: 30px;
+        }
+
+        .insight-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .insight-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 18px;
+            border-radius: 12px;
+            background: rgba(150,150,150,0.08);
+            border: 1px solid rgba(150,150,150,0.12);
+        }
+
+        .insight-item strong {
+            color: #b990ff;
+        }
+
+        .insight-note {
+            margin-top: 18px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(152,85,255,0.10);
+            line-height: 1.7;
+        }
+
+        .empty-insight {
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(150,150,150,0.08);
+            line-height: 1.7;
+        }
+
+        footer {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 1150px) {
+            .stats-grid,
+            .module-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .hero {
+                grid-template-columns: minmax(0, 1fr) minmax(240px, 0.85fr);
+            }
+        }
+
+        @media (max-width: 820px) {
+            .app {
+                display: block !important;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                height: auto;
+                min-height: 0;
+                position: relative;
+                top: auto;
+                overflow: visible;
+            }
+
+            .sidebar nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .main-content {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 22px;
+            }
+
+            .hero-art {
+                min-height: 220px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .main-content {
+                padding: 14px;
+            }
+
+            .stats-grid,
+            .module-grid,
+            .result-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .hero {
+                padding: 24px 20px;
+            }
+
+            .hero-content h1 {
+                font-size: 34px;
+            }
+
+            .hero-art {
+                min-height: 190px;
+            }
+
+            .hero-visual {
+                min-height: 220px;
+                padding: 18px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+            }
+
+            .upload-panel {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .sidebar nav {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .platform-chart-container,
+            .analytics-chart-container {
+                height: 260px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -27,6 +628,9 @@
             <a href="#dashboard" class="nav-item active">⌂ Dashboard</a>
             <a href="#upload" class="nav-item">♧ Upload Dataset</a>
             <a href="#analytics" class="nav-item">▥ Analytics</a>
+            <a href="#hashtags" class="nav-item"># Trending Hashtags</a>
+            <a href="#keywords" class="nav-item">🔑 Trending Keywords</a>
+            <a href="#engagement" class="nav-item">📊 Engagement</a>
             <a href="#sentiment" class="nav-item">♡ Sentiment Analysis</a>
             <a href="#prediction" class="nav-item">✧ Trend Prediction</a>
             <a href="#modules" class="nav-item">◈ Intelligence Modules</a>
@@ -41,13 +645,12 @@
         <div class="profile">
             <div class="avatar">M</div>
             <div>
-                <strong>TrendScope User</strong>
+                <strong>{{ user_name or "TrendScope User" }}</strong>
                 <small>Explorer</small>
             </div>
         </div>
 
     </aside>
-
 
     <!-- MAIN CONTENT -->
     <main class="main-content" id="dashboard">
@@ -57,12 +660,16 @@
                 <span class="online-dot"></span>
                 AI Intelligence Platform
             </div>
+
             <div class="top-actions">
                 <span>✦ Smart Insights</span>
                 <div class="top-avatar">🤖</div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    ↪ Logout
+                </a>
             </div>
         </div>
-
 
         <!-- HERO -->
         <section class="hero">
@@ -90,125 +697,611 @@
                 </div>
             </div>
 
-            <div class="hero-art">
-                <div class="orbit orbit-one"></div>
-                <div class="orbit orbit-two"></div>
+            <div class="hero-art" aria-label="Trend analytics illustration">
+                <div class="hero-visual">
 
-                <div class="floating-icon icon-one">📈</div>
-                <div class="floating-icon icon-two">#️⃣</div>
-                <div class="floating-icon icon-three">💬</div>
-
-                <div class="robot">
-                    <div class="robot-antenna"></div>
-                    <div class="robot-head">
-                        <div class="robot-eye"></div>
-                        <div class="robot-eye"></div>
-                        <div class="robot-mouth"></div>
+                    <div class="visual-topline">
+                        <span class="visual-status">
+                            <span></span> ANALYTICS OVERVIEW
+                        </span>
+                        <span class="visual-period">TREND SCOPE</span>
                     </div>
-                    <div class="robot-body">
-                        <span>✦</span>
-                    </div>
-                    <div class="robot-arm left-arm"></div>
-                    <div class="robot-arm right-arm"></div>
-                </div>
 
-                <div class="character-caption">
-                    <span>●</span> Your AI trend companion
+                    <div class="visual-heading">
+                        <div>
+                            <small>YOUR DATA AT A GLANCE</small>
+                            <h3>Trend Activity</h3>
+                        </div>
+                        <div class="visual-symbol">✦</div>
+                    </div>
+
+                    <div class="visual-chart" aria-hidden="true">
+                        <span class="visual-bar bar-a"></span>
+                        <span class="visual-bar bar-b"></span>
+                        <span class="visual-bar bar-c"></span>
+                        <span class="visual-bar bar-d"></span>
+                        <span class="visual-bar bar-e"></span>
+                        <span class="visual-bar bar-f"></span>
+                        <span class="visual-bar bar-g"></span>
+                    </div>
+
+                    <div class="visual-bottom">
+                        <span>Social conversations</span>
+                        <strong>Discover patterns ↗</strong>
+                    </div>
+
                 </div>
             </div>
 
         </section>
 
-
-        <!-- STATISTICS -->
-        <section class="stats-grid">
-
-            <div class="stat-card purple">
-                <div class="stat-top">
-                    <span>Global Trends</span>
-                    <span class="stat-icon">🌍</span>
-                </div>
-                <h2>Explore</h2>
-                <p>Discover worldwide discussions</p>
-                <div class="stat-decoration">✦</div>
-            </div>
-
-            <div class="stat-card green">
-                <div class="stat-top">
-                    <span>Regional Trends</span>
-                    <span class="stat-icon">📍</span>
-                </div>
-                <h2>Explore</h2>
-                <p>Understand regional conversations</p>
-                <div class="stat-decoration">✦</div>
-            </div>
-
-            <div class="stat-card orange">
-                <div class="stat-top">
-                    <span>Business Insights</span>
-                    <span class="stat-icon">💼</span>
-                </div>
-                <h2>Discover</h2>
-                <p>Understand customer opinions</p>
-                <div class="stat-decoration">✦</div>
-            </div>
-
-            <div class="stat-card pink">
-                <div class="stat-top">
-                    <span>Youth Trends</span>
-                    <span class="stat-icon">🎓</span>
-                </div>
-                <h2>Explore</h2>
-                <p>Discover youth interests</p>
-                <div class="stat-decoration">✦</div>
-            </div>
-
-        </section>
-
-
-        <!-- MODULES -->
+      <!-- INTELLIGENCE MODULES -->
         <section class="section" id="modules">
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">EXPLORE THE PLATFORM</span>
                     <h2>Intelligence Modules</h2>
                 </div>
-                <span class="section-tag">04 MODULES</span>
+               
             </div>
 
             <div class="module-grid">
 
-                <div class="module-card">
+                <a href="{{ url_for('global_intelligence') }}" class="module-card">
                     <div class="module-icon">🌐</div>
                     <h3>Global Intelligence</h3>
                     <p>Discover worldwide topics, hashtags and emerging trends.</p>
                     <span>Explore module →</span>
-                </div>
+                </a>
 
-                <div class="module-card">
+                <a href="{{ url_for('regional_intelligence') }}" class="module-card">
                     <div class="module-icon">🗺️</div>
                     <h3>Regional Intelligence</h3>
                     <p>Understand regional conversations and language patterns.</p>
                     <span>Explore module →</span>
-                </div>
+                </a>
 
-                <div class="module-card">
+                <a href="{{ url_for('business_intelligence') }}" class="module-card">
                     <div class="module-icon">🚀</div>
                     <h3>Business Intelligence</h3>
                     <p>Discover customer feedback and product discussions.</p>
                     <span>Explore module →</span>
-                </div>
+                </a>
 
-                <div class="module-card">
+                <a href="{{ url_for('youth_intelligence') }}" class="module-card">
                     <div class="module-icon">🎮</div>
                     <h3>Youth Intelligence</h3>
                     <p>Explore education, gaming, fashion and technology interests.</p>
                     <span>Explore module →</span>
+                </a>
+                    <a href="{{ url_for('koo_intelligence') }}" class="module-card">
+    <div class="module-icon">🪷</div>
+    <h3>Koo Intelligence</h3>
+    <p>Explore user activity, content creation, Re-Koo interactions and comments.</p>
+    <span>Explore module →</span>
+</a>
+<a href="{{ url_for('impact_intelligence') }}" class="module-card">
+    <div class="module-icon">⚡</div>
+    <h3>Impact Lab</h3>
+    <p>Discover high-impact posts and compare engagement performance.</p>
+    <span>Explore module →</span>
+</a>
+    
+<a href="{{ url_for('advanced_intelligence') }}" class="module-card">
+    <div class="module-icon">🧠</div>
+    <h3>Advanced Trend Intelligence</h3>
+    <p>Explore trend velocity, breakout detection, root causes and sentiment shifts.</p>
+    <span>Explore module →</span>
+</a>
+            </div>
+        </section>
+      
+        <!-- GLOBAL INTELLIGENCE -->
+        <section class="section intelligence-detail" id="global-intelligence">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">WORLDWIDE OVERVIEW</span>
+                    <h2>🌐 Global Intelligence</h2>
+                </div>
+                <span class="section-tag">GLOBAL DATA</span>
+            </div>
+
+            <div class="module-card">
+                <h3>Overall Dataset Insights</h3>
+
+                <p>
+                    Explore the overall discussions, platforms, hashtags
+                    and keywords found in your uploaded dataset.
+                </p>
+
+                <div class="insight-list">
+                    <div class="insight-item">
+                        <span>Total posts analysed</span>
+                        <strong>{{ total_posts|default(0) }}</strong>
+                    </div>
+
+                    <div class="insight-item">
+                        <span>Platforms detected</span>
+                        <strong>{{ platform_stats|default([], true)|length }}</strong>
+                    </div>
+
+                    <div class="insight-item">
+                        <span>Trending hashtags detected</span>
+                        <strong>{{ hashtag_stats|default([], true)|length }}</strong>
+                    </div>
+
+                    <div class="insight-item">
+                        <span>Trending keywords detected</span>
+                        <strong>{{ keyword_stats|default([], true)|length }}</strong>
+                    </div>
+                </div>
+
+                <div class="insight-note">
+                    These insights describe the uploaded dataset.
+                    They do not represent live worldwide social media data.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- REGIONAL INTELLIGENCE -->
+        <section class="section intelligence-detail" id="regional-intelligence">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">LOCATION-BASED INSIGHTS</span>
+                    <h2>🗺️ Regional Intelligence</h2>
+                </div>
+                <span class="section-tag">REGIONAL DATA</span>
+            </div>
+
+            <div class="module-card">
+
+                <h3>Regional Conversation Analysis</h3>
+
+                {% if regional_available and regional_stats %}
+
+                    <p>Posts grouped by the location information in your dataset.</p>
+
+                    <div class="insight-list">
+                        {% for item in regional_stats %}
+                            <div class="insight-item">
+                                <span>{{ item.name }}</span>
+                                <strong>{{ item.count }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-insight">
+                        {{ regional_message|default(
+                            "Regional analysis requires a location column such as region, city, state or country in your CSV dataset."
+                        ) }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </section>
+
+        <!-- BUSINESS INTELLIGENCE -->
+        <section class="section intelligence-detail" id="business-intelligence">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">MARKET AND CUSTOMER TOPICS</span>
+                    <h2>💼 Business Intelligence</h2>
+                </div>
+                <span class="section-tag">BUSINESS DATA</span>
+            </div>
+
+            <div class="module-card">
+
+                <h3>Business Discussion Insights</h3>
+
+                {% if business_available and business_stats %}
+
+                    <div class="insight-item">
+                        <span>Posts containing business-related topics</span>
+                        <strong>{{ business_posts_count|default(0) }}</strong>
+                    </div>
+
+                    <div class="insight-list">
+                        {% for item in business_stats %}
+                            <div class="insight-item">
+                                <span>{{ item.name }}</span>
+                                <strong>{{ item.count }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-insight">
+                        {{ business_message|default(
+                            "Upload a dataset containing social media post text to explore business-related discussions."
+                        ) }}
+                    </div>
+
+                {% endif %}
+
+                <div class="insight-note">
+                    Business topics are identified using keywords in post text.
+                    These results do not verify actual purchases, customers or opinions.
                 </div>
 
             </div>
         </section>
 
+        <!-- YOUTH INTELLIGENCE -->
+        <section class="section intelligence-detail" id="youth-intelligence">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">POPULAR INTERESTS AND TOPICS</span>
+                    <h2>🎓 Youth Intelligence</h2>
+                </div>
+                <span class="section-tag">YOUTH TOPICS</span>
+            </div>
+
+            <div class="module-card">
+
+                <h3>Youth-Related Topic Insights</h3>
+
+                {% if youth_available and youth_stats %}
+
+                    <div class="insight-item">
+                        <span>Posts containing youth-related topics</span>
+                        <strong>{{ youth_posts_count|default(0) }}</strong>
+                    </div>
+
+                    <div class="insight-list">
+                        {% for item in youth_stats %}
+                            <div class="insight-item">
+                                <span>{{ item.name }}</span>
+                                <strong>{{ item.count }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-insight">
+                        {{ youth_message|default(
+                            "Upload a dataset containing social media post text to explore education, gaming, fashion, technology and other topics."
+                        ) }}
+                    </div>
+
+                {% endif %}
+
+                <div class="insight-note">
+                    These are topic-based signals only. They do not establish
+                    the actual age or identity of people who created the posts.
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PLATFORM ANALYTICS -->
+        <section class="section" id="analytics">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">DATA INSIGHTS</span>
+                    <h2>Platform-wise Analytics</h2>
+                </div>
+                <span class="section-tag">SOCIAL MEDIA</span>
+            </div>
+
+            <div class="module-card">
+                <h3>Posts by Platform</h3>
+                <p>Compare the number of posts across social media platforms.</p>
+
+                {% if platform_stats %}
+                    <div class="platform-chart-container">
+                        <canvas id="platformChart"></canvas>
+                    </div>
+                {% else %}
+                    <p>Upload a dataset containing a platform column to view analytics.</p>
+                {% endif %}
+            </div>
+
+        </section>
+
+        <!-- TRENDING HASHTAGS -->
+        <section class="section" id="hashtags">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">TREND DISCOVERY</span>
+                    <h2>🔥 Trending Hashtags</h2>
+                </div>
+                <span class="section-tag">TOP 10 HASHTAGS</span>
+            </div>
+
+            <div class="module-card">
+
+                {% if hashtag_stats %}
+                    <h3>Most Popular Hashtags</h3>
+
+                    <div class="analytics-chart-container">
+                        <canvas id="hashtagChart"></canvas>
+                    </div>
+                {% else %}
+                    <p>No hashtag data available. Upload a CSV dataset to explore hashtags.</p>
+                {% endif %}
+
+            </div>
+        </section>
+
+        <!-- TRENDING KEYWORDS -->
+        <section class="section" id="keywords">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">AI-POWERED DISCOVERY</span>
+                    <h2>🔑 Trending Keywords</h2>
+                </div>
+                <span class="section-tag">TOP 10 KEYWORDS</span>
+            </div>
+
+            <div class="module-card">
+
+                {% if keyword_stats %}
+                    <h3>Most Discussed Keywords</h3>
+
+                    <div class="analytics-chart-container">
+                        <div id="keywordCloud" class="keyword-cloud"></div>
+                    </div>
+                {% else %}
+                    <p>No keyword data available. Upload a CSV dataset to explore keywords.</p>
+                {% endif %}
+
+            </div>
+        </section>
+
+        <!-- ENGAGEMENT ANALYSIS -->
+        <section class="section" id="engagement">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">INTERACTION INSIGHTS</span>
+                    <h2>📊 Engagement Analysis</h2>
+                </div>
+                <span class="section-tag">AVERAGE ENGAGEMENT</span>
+            </div>
+
+            <div class="module-card">
+
+                {% if engagement_stats %}
+                    <h3>Average Engagement Per Post</h3>
+
+                    <div class="analytics-chart-container">
+                        <canvas id="engagementChart"></canvas>
+                    </div>
+                {% else %}
+                    <p>No engagement data available.</p>
+                {% endif %}
+
+            </div>
+        </section>
+
+               <!-- SENTIMENT ANALYSIS -->
+        <section class="section" id="sentiment">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">AI-POWERED INSIGHTS</span>
+                    <h2>Sentiment Analysis</h2>
+                </div>
+                <span class="section-tag">VADER AI</span>
+            </div>
+
+            <div class="module-card">
+
+                <h3>Public Opinion Overview</h3>
+
+                <p>
+                    Understand the emotions expressed in your uploaded social media posts.
+                </p>
+
+                {% if sentiment_stats %}
+
+                    <div class="sentiment-chart-container">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+
+                    <p style="text-align:center;">
+                        <strong>
+                            Total posts analysed: {{ total_sentiment_posts }}
+                        </strong>
+                    </p>
+
+                    <!-- SENTIMENT COUNTS -->
+                    <div style="
+                        display:grid;
+                        grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+                        gap:14px;
+                        margin:25px 0;
+                    ">
+
+                        <div style="
+                            padding:18px;
+                            border-radius:12px;
+                            background:rgba(34,197,94,0.10);
+                            border:1px solid rgba(34,197,94,0.25);
+                        ">
+                            <small>Positive Posts</small>
+                            <h2 style="color:#22c55e;">
+                                {{ positive_sentiment_count }}
+                            </h2>
+                        </div>
+
+                        <div style="
+                            padding:18px;
+                            border-radius:12px;
+                            background:rgba(239,68,68,0.10);
+                            border:1px solid rgba(239,68,68,0.25);
+                        ">
+                            <small>Negative Posts</small>
+                            <h2 style="color:#ef4444;">
+                                {{ negative_sentiment_count }}
+                            </h2>
+                        </div>
+
+                        <div style="
+                            padding:18px;
+                            border-radius:12px;
+                            background:rgba(167,139,250,0.10);
+                            border:1px solid rgba(167,139,250,0.25);
+                        ">
+                            <small>Neutral Posts</small>
+                            <h2 style="color:#a78bfa;">
+                                {{ neutral_sentiment_count }}
+                            </h2>
+                        </div>
+
+                    </div>
+
+                    <!-- NEGATIVE POSTS -->
+                    <div style="margin-top:35px;">
+
+                        <h3 style="color:#ef4444;">
+                            ⚠ Negative Posts Detected
+                        </h3>
+
+                        <p>
+                            Posts identified as negative by VADER sentiment analysis.
+                        </p>
+
+                        {% if negative_sentiment_posts %}
+
+                            <p style="margin:12px 0;color:#ef7777;">
+                                Showing up to 25 negative posts.
+                            </p>
+
+                            {% for post in negative_sentiment_posts %}
+
+                                <div style="
+                                    padding:16px;
+                                    margin:12px 0;
+                                    border-radius:12px;
+                                    background:rgba(239,68,68,0.07);
+                                    border:1px solid rgba(239,68,68,0.22);
+                                ">
+
+                                    <p style="line-height:1.7;">
+                                        {{ post.text }}
+                                    </p>
+
+                                    <div style="
+                                        display:flex;
+                                        justify-content:space-between;
+                                        gap:10px;
+                                        flex-wrap:wrap;
+                                        margin-top:12px;
+                                    ">
+                                        <strong style="color:#ef4444;">
+                                            {{ post.sentiment }}
+                                        </strong>
+
+                                        <span>
+                                            VADER Score: {{ post.score }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div style="
+                                padding:18px;
+                                margin-top:15px;
+                                border-radius:12px;
+                                background:rgba(34,197,94,0.08);
+                                border:1px solid rgba(34,197,94,0.20);
+                            ">
+                                <strong style="color:#22c55e;">
+                                    No negative posts detected.
+                                </strong>
+
+                                <p>
+                                    VADER did not classify any non-empty posts
+                                    in this dataset as negative.
+                                </p>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- GENERAL SAMPLE POSTS -->
+                    <div style="margin-top:35px;">
+
+                        <h3>Sample Post Analysis</h3>
+
+                        {% for post in sentiment_posts %}
+
+                            <div style="
+                                padding:14px;
+                                margin:12px 0;
+                                border-radius:12px;
+                                background:rgba(150,150,150,0.08);
+                            ">
+
+                                <p>{{ post.text }}</p>
+
+                                <strong>{{ post.sentiment }}</strong>
+                                <span> | Score: {{ post.score }}</span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <p>
+                        Upload a CSV dataset containing social media post text
+                        to discover positive, negative and neutral sentiment.
+                    </p>
+
+                {% endif %}
+
+            </div>
+        </section>
+
+        <!-- TREND PREDICTION -->
+        <section class="section intelligence-detail" id="prediction">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">FUTURE TREND ANALYSIS</span>
+                    <h2>✧ Trend Prediction</h2>
+                </div>
+                <span class="section-tag">PREDICTION MODULE</span>
+            </div>
+
+            <div class="module-card">
+                <h3>Trend Prediction Module</h3>
+                <p>
+                    This section is reserved for future trend forecasting.
+                    Predictive analysis has not yet been implemented.
+                </p>
+                <div class="insight-note">
+                    Upload and analyse your dataset first. A prediction model
+                    will need to be implemented in the backend before this
+                    section can display forecasts.
+                </div>
+            </div>
+
+        </section>
 
         <!-- CSV UPLOAD -->
         <section class="upload-panel" id="upload">
@@ -216,22 +1309,28 @@
             <div class="upload-illustration">📊</div>
 
             <div class="upload-content">
+
                 <span class="eyebrow">DATA ANALYSIS STUDIO</span>
                 <h2>Bring Your Data to Life</h2>
+
                 <p>
                     Upload your social media CSV dataset and let
                     TrendScope AI uncover meaningful insights.
                 </p>
 
-                <form action="/upload" method="POST"
+                <form action="{{ url_for('upload') }}"
+                      method="POST"
                       enctype="multipart/form-data">
 
-                    <input type="file" name="file"
-                           accept=".csv" required>
+                    <input type="file"
+                           name="file"
+                           accept=".csv"
+                           required>
 
                     <button type="submit" class="primary-button">
                         Upload & Analyze →
                     </button>
+
                 </form>
 
                 {% if error %}
@@ -239,9 +1338,11 @@
                 {% endif %}
 
                 {% if success %}
+
                     <p class="message success">{{ success }}</p>
 
                     <div class="result-grid">
+
                         <div class="result-card">
                             <small>Total Posts</small>
                             <h3>{{ total_posts }}</h3>
@@ -256,13 +1357,15 @@
                             <small>Uploaded File</small>
                             <h3 class="filename">{{ filename }}</h3>
                         </div>
+
                     </div>
+
                 {% endif %}
 
             </div>
         </section>
 
-
+        <!-- FOOTER -->
         <footer>
             <span>✦ TrendScope AI</span>
             <span>Turning Social Data Into Intelligence</span>
@@ -270,6 +1373,227 @@
 
     </main>
 </div>
+
+<!-- CHART.JS LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- ALL CHART CONFIGURATIONS -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // PLATFORM ANALYTICS
+    const platformLabels = {{ platform_stats | default([], true) | map(attribute='name') | list | tojson }};
+    const platformCounts = {{ platform_stats | default([], true) | map(attribute='count') | list | tojson }};
+
+    const platformCanvas = document.getElementById("platformChart");
+
+    if (platformCanvas && platformLabels.length > 0) {
+        new Chart(platformCanvas, {
+            type: "bar",
+            data: {
+                labels: platformLabels,
+                datasets: [{
+                    label: "Number of Posts",
+                    data: platformCounts,
+                    backgroundColor: [
+                        "#9855ff", "#b36bff", "#d18cff",
+                        "#7b35e8", "#a855f7", "#c084fc",
+                        "#8b5cf6"
+                    ],
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: "#ffffff" },
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#ffffff",
+                            precision: 0
+                        },
+                        grid: {
+                            color: "rgba(150,150,150,0.15)"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // SENTIMENT DOUGHNUT CHART
+    const sentimentLabels = {{ sentiment_stats | default([], true) | map(attribute='name') | list | tojson }};
+    const sentimentCounts = {{ sentiment_stats | default([], true) | map(attribute='count') | list | tojson }};
+    const sentimentColors = {{ sentiment_stats | default([], true) | map(attribute='color') | list | tojson }};
+
+    const sentimentCanvas = document.getElementById("sentimentChart");
+
+    if (sentimentCanvas && sentimentLabels.length > 0) {
+        new Chart(sentimentCanvas, {
+            type: "doughnut",
+            data: {
+                labels: sentimentLabels,
+                datasets: [{
+                    data: sentimentCounts,
+                    backgroundColor: sentimentColors,
+                    borderColor: "#19152c",
+                    borderWidth: 4,
+                    hoverOffset: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#ffffff",
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // TRENDING HASHTAGS
+    const hashtagLabels = {{ hashtag_stats | default([], true) | map(attribute='name') | list | tojson }};
+    const hashtagCounts = {{ hashtag_stats | default([], true) | map(attribute='count') | list | tojson }};
+
+    const hashtagCanvas = document.getElementById("hashtagChart");
+
+    if (hashtagCanvas && hashtagLabels.length > 0) {
+        new Chart(hashtagCanvas, {
+            type: "bar",
+            data: {
+                labels: hashtagLabels,
+                datasets: [{
+                    label: "Number of Posts",
+                    data: hashtagCounts,
+                    backgroundColor: [
+                        "#9855ff", "#b47aff", "#7c3aed",
+                        "#c084fc", "#8b5cf6", "#a78bfa",
+                        "#6d28d9", "#d8b4fe", "#9333ea", "#e9d5ff"
+                    ],
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: "#ffffff" }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#ffffff",
+                            precision: 0
+                        },
+                        grid: {
+                            color: "rgba(255,255,255,0.08)"
+                        }
+                    },
+                    y: {
+                        ticks: { color: "#ffffff" },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // TRENDING KEYWORDS - WORD CLOUD
+    const keywordLabels = {{ keyword_stats | default([], true) | map(attribute='name') | list | tojson }};
+    const keywordCounts = {{ keyword_stats | default([], true) | map(attribute='count') | list | tojson }};
+    const keywordCloud = document.getElementById("keywordCloud");
+
+    if (keywordCloud && keywordLabels.length > 0) {
+        const maxCount = Math.max(...keywordCounts, 1);
+        const minCount = Math.min(...keywordCounts, 1);
+
+        keywordLabels.forEach((word, index) => {
+            const count = Number(keywordCounts[index]) || 0;
+            const span = document.createElement("span");
+            const scale = maxCount === minCount
+                ? 1
+                : (count - minCount) / (maxCount - minCount);
+
+            span.textContent = word;
+            span.style.fontSize = `${16 + scale * 20}px`;
+            span.style.opacity = `${0.72 + scale * 0.28}`;
+            span.title = `${count} occurrences`;
+
+            keywordCloud.appendChild(span);
+        });
+    }
+
+    // ENGAGEMENT ANALYSIS
+    const engagementLabels = {{ engagement_stats | default([], true) | map(attribute='name') | list | tojson }};
+    const engagementValues = {{ engagement_stats | default([], true) | map(attribute='count') | list | tojson }};
+
+    const engagementCanvas = document.getElementById("engagementChart");
+
+    if (engagementCanvas && engagementLabels.length > 0) {
+        new Chart(engagementCanvas, {
+            type: "bar",
+            data: {
+                labels: engagementLabels,
+                datasets: [{
+                    label: "Average Per Post",
+                    data: engagementValues,
+                    backgroundColor: [
+                        "#9855ff",
+                        "#36cfc9",
+                        "#ffb347"
+                    ],
+                    borderRadius: 10,
+                    barThickness: 55
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: "#ffffff" }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: "#ffffff" },
+                        grid: {
+                            color: "rgba(255,255,255,0.08)"
+                        }
+                    },
+                    x: {
+                        ticks: { color: "#ffffff" },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
 
 </body>
 </html>

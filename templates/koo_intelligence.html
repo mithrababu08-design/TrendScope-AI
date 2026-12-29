@@ -1,0 +1,578 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Koo Intelligence | TrendScope AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #090d0b;
+        color: #f2f7f2;
+        min-height: 100vh;
+    }
+
+    .topbar {
+        min-height: 75px;
+        padding: 0 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #101713;
+        border-bottom: 1px solid #293d2d;
+    }
+
+    .logo {
+        color: #b6ff4a;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .top-actions {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .top-actions a {
+        color: #c1d0c3;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .top-actions a:hover,
+    .back-link:hover {
+        color: #c4ff65;
+    }
+
+    .logout {
+        background: #b6ff4a;
+        padding: 10px 17px;
+        border-radius: 9px;
+        color: #10170a !important;
+        font-weight: bold;
+    }
+
+    .logout:hover {
+        background: #caff72;
+        box-shadow: 0 0 15px rgba(182, 255, 74, 0.25);
+    }
+
+    .container {
+        max-width: 1250px;
+        margin: auto;
+        padding: 40px 25px;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #b6ff4a;
+        text-decoration: none;
+        margin-bottom: 28px;
+    }
+
+    .eyebrow {
+        color: #b6ff4a;
+        font-size: 12px;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        font-weight: bold;
+    }
+
+    h1 {
+        font-size: 35px;
+        margin-bottom: 12px;
+        color: #f2f7f2;
+    }
+
+    .description {
+        color: #a8b6aa;
+        line-height: 1.7;
+        max-width: 780px;
+    }
+
+    .source-label {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 8px 13px;
+        background: #1c2a1e;
+        border: 1px solid #567a36;
+        border-radius: 20px;
+        color: #c4ff65;
+        font-size: 12px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 32px;
+    }
+
+    .stat-box {
+        background: #121a15;
+        border: 1px solid #304532;
+        border-radius: 15px;
+        padding: 23px;
+        transition: 0.25s ease;
+    }
+
+    .stat-box:hover {
+        border-color: #b6ff4a;
+        box-shadow: 0 0 16px rgba(182, 255, 74, 0.12);
+        transform: translateY(-3px);
+    }
+
+    .stat-box span {
+        color: #a8b6aa;
+        font-size: 13px;
+    }
+
+    .stat-box h2 {
+        color: #b6ff4a;
+        font-size: 27px;
+        margin-top: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .panel-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .panel {
+        background: #121a15;
+        border: 1px solid #293d2d;
+        border-radius: 16px;
+        padding: 24px;
+        min-width: 0;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .panel h2 {
+        font-size: 18px;
+        margin-bottom: 8px;
+        color: #d9f5c4;
+    }
+
+    .panel-description {
+        color: #91a091;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+
+    .ranking-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .ranking-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        background: #19251c;
+        border: 1px solid #354b35;
+        border-radius: 10px;
+        padding: 14px;
+        transition: 0.2s ease;
+    }
+
+    .ranking-item:hover {
+        border-color: #b6ff4a;
+        background: #1e2d20;
+    }
+
+    .ranking-item .rank-name {
+        color: #e6f1e3;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .ranking-item strong {
+        color: #b6ff4a;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .limitations {
+        margin-top: 25px;
+        background: #121a15;
+        border: 1px solid #567a36;
+        border-radius: 15px;
+        padding: 23px;
+    }
+
+    .limitations h2 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #c4ff65;
+    }
+
+    .limitations ul {
+        padding-left: 20px;
+        color: #b5c2b4;
+        line-height: 1.9;
+        font-size: 13px;
+    }
+
+    .footer-note {
+        color: #89998b;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-top: 22px;
+    }
+
+    @media (max-width: 900px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .panel-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .container {
+            padding: 28px 16px;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        .topbar {
+            padding: 15px 18px;
+        }
+
+        .logo {
+            font-size: 17px;
+        }
+
+        .top-actions {
+            gap: 12px;
+        }
+
+        .top-actions a {
+            font-size: 12px;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo">TrendScope AI</div>
+
+    <div class="top-actions">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <section>
+        <div class="eyebrow">SOCIAL NETWORK INTELLIGENCE</div>
+
+        <h1>Koo Network Intelligence</h1>
+
+        <p class="description">
+            Explore user activity, content creation, Re-Koo interactions,
+            and comment engagement using the Koo characterization research
+            dataset.
+        </p>
+
+        <div class="source-label">
+            Research Dataset · March 2021
+        </div>
+    </section>
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="stats-grid">
+
+        <div class="stat-box">
+            <span>Total Users</span>
+            <h2>{{ "{:,}".format(summary.total_users) }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>Total Posts</span>
+            <h2>{{ "{:,}".format(summary.total_posts) }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>Total Re-Koos</span>
+            <h2>{{ "{:,}".format(summary.total_rekoos) }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>Total Comments</span>
+            <h2>{{ "{:,}".format(summary.total_comments) }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>Unique Post Creators</span>
+            <h2>{{ "{:,}".format(summary.unique_post_creators) }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>Unique Re-Koo Users</span>
+            <h2>{{ "{:,}".format(summary.unique_rekoo_users) }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>Unique Commenters</span>
+            <h2>{{ "{:,}".format(summary.unique_commenters) }}</h2>
+        </div>
+
+    </section>
+
+    <!-- CHARTS -->
+
+    <section class="panel-grid">
+
+        <div class="panel">
+            <h2>Top Content Creators</h2>
+            <p class="panel-description">
+                Users ranked by the number of posts they created.
+            </p>
+            <div class="chart-container">
+                <canvas id="creatorChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Re-Koo Activity</h2>
+            <p class="panel-description">
+                Users ranked by the number of Re-Koos they performed.
+            </p>
+            <div class="chart-container">
+                <canvas id="rekooChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Most Commented Posts</h2>
+            <p class="panel-description">
+                Posts ranked by their recorded comment counts.
+            </p>
+            <div class="chart-container">
+                <canvas id="commentChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Most Re-Kooed Creators</h2>
+            <p class="panel-description">
+                Original creators ranked by the Re-Koos received.
+            </p>
+            <div class="chart-container">
+                <canvas id="receivedChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- INTERACTION NETWORK -->
+
+    <section class="panel" style="margin-top:25px;">
+        <h2>Top Re-Koo Interaction Relationships</h2>
+
+        <p class="panel-description">
+            The following records show creator and Re-Koo user relationships,
+            ranked by repeated interactions in the dataset.
+        </p>
+
+        <div class="ranking-list">
+
+            {% for edge in interaction_edges %}
+                <div class="ranking-item">
+                    <span class="rank-name">
+                        Creator {{ edge.source }}
+                        ← Re-Koo user {{ edge.target }}
+                    </span>
+
+                    <strong>{{ "{:,}".format(edge.total) }}</strong>
+                </div>
+            {% else %}
+                <p>No interaction relationships available.</p>
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <!-- DATA LIMITATIONS -->
+
+    <section class="limitations">
+        <h2>Dataset Limitations</h2>
+
+        <ul>
+            {% for item in limitations %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+
+        <p class="footer-note">
+            These results represent the available Koo research dataset.
+            Missing data fields are not estimated or artificially generated.
+        </p>
+    </section>
+
+</main>
+
+
+<script>
+    const creatorData = {{ top_post_creators | tojson }};
+    const rekooData = {{ top_rekoo_users | tojson }};
+    const commentData = {{ most_commented_posts | tojson }};
+    const receivedData = {{ top_rekoo_received | tojson }};
+
+    // Neon green and charcoal theme
+    Chart.defaults.color = "#c1d0c3";
+    Chart.defaults.font.family = "Arial";
+
+    function createBarChart(canvasId, labels, values, label) {
+        const canvas = document.getElementById(canvasId);
+
+        new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: label,
+                    data: values,
+
+                    backgroundColor: function(context) {
+    const chart = context.chart;
+    const { ctx, chartArea } = chart;
+
+    if (!chartArea) {
+        return "#b6ff4a";
+    }
+
+    const gradient = ctx.createLinearGradient(
+        0,
+        chartArea.bottom,
+        0,
+        chartArea.top
+    );
+
+    gradient.addColorStop(0, "#267a32");
+    gradient.addColorStop(0.5, "#75d83b");
+    gradient.addColorStop(1, "#d2ff72");
+
+    return gradient;
+},
+borderColor: "#b6ff4a",
+borderWidth: 1,
+hoverBackgroundColor: "#e0ff9a",
+                   borderRadius: 10,
+borderSkipped: false
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: "#c1d0c3",
+                            maxRotation: 35,
+                            minRotation: 0
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: "#293d2d"
+                        },
+                        ticks: {
+                            color: "#c1d0c3"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    createBarChart(
+        "creatorChart",
+        creatorData.map(item => item.user_id),
+        creatorData.map(item => item.total),
+        "Posts"
+    );
+
+    createBarChart(
+        "rekooChart",
+        rekooData.map(item => item.user_id),
+        rekooData.map(item => item.total),
+        "Re-Koos Given"
+    );
+
+    createBarChart(
+        "commentChart",
+        commentData.map(item => item.post_id),
+        commentData.map(item => item.total),
+        "Comments"
+    );
+
+    createBarChart(
+        "receivedChart",
+        receivedData.map(item => item.user_id),
+        receivedData.map(item => item.total),
+        "Re-Koos Received"
+    );
+</script>
+</body>
+</html>
